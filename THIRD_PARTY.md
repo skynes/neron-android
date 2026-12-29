@@ -20,4 +20,6 @@ and, for the optional worker, `GOWORK=off python3 build.py go list -deps -mod=re
 
 The [standalone build](native/netbird/build.py) adapts the two transport imports
 in Pion STUN v3.1.7 `client.go` for NetBird. Retain the [MIT notice](https://github.com/pion/stun/blob/v3.1.7/LICENSE)
-when distributing the worker.
+when distributing the worker. Local copies: [Pion STUN v3.1.7](native/netbird/licenses/Pion-STUN.txt)
+and [NetBird v0.86.1](native/netbird/licenses/NetBird.txt), including its AGPLv3
+directory exceptions. These two files do not cover all transitive dependencies.
