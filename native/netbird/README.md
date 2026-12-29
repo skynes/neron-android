@@ -13,12 +13,18 @@ Desktop не требуется. В отличие от форка Desktop, ст
 Go workspace с `go work init .` и `go work edit -replace=github.com/netbirdio/netbird=/path/to/fork`
 из `native/netbird`, не изменяя `go.mod`. Для публичной сборки задайте `GOWORK=off`.
 
-Проверка без Android SDK и ключей из каталога `native/netbird` (Bash, Go 1.26):
+Проверка без Android SDK и ключей из каталога `native/netbird` (Bash, Go 1.26, Python 3):
+
+NetBird v0.86.1 передаёт в STUN сетевой интерфейс Transport v3. Временная
+копия STUN v3.1.7 в `build.py` использует этот интерфейс только в `client.go`.
+Версии STUN и DTLS, обработка пакетов и общий кеш Go не меняются. Удалите
+адаптацию после перехода NetBird на совместимый Transport. Скрипт сборки AAR
+использует ту же адаптацию для автономной сборки без локального `go.work`.
 
 ```sh
 export GOWORK=off
-go test -mod=readonly -ldflags=-checklinkname=0 ./...
-GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -mod=readonly .
+python3 build.py go test -mod=readonly -ldflags=-checklinkname=0 ./...
+GOOS=android GOARCH=arm64 CGO_ENABLED=0 python3 build.py go build -mod=readonly .
 ```
 
 ## Что собрано

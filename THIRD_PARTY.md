@@ -15,5 +15,9 @@ Before shipping any APK, record the commit, variant, toolchain, resolved
 dependency graph, checksums and any optional AAR inputs. Collect the applicable
 license texts, notices and required sources for that exact build. Start with
 `sh ./gradlew :app:dependencies --configuration communityReleaseRuntimeClasspath`
-and, for the optional worker, `GOWORK=off go list -deps -mod=readonly .` in
+and, for the optional worker, `GOWORK=off python3 build.py go list -deps -mod=readonly .` in
 `native/netbird` with the release target's Go environment.
+
+The [standalone build](native/netbird/build.py) adapts the two transport imports
+in Pion STUN v3.1.7 `client.go` for NetBird. Retain the [MIT notice](https://github.com/pion/stun/blob/v3.1.7/LICENSE)
+when distributing the worker.

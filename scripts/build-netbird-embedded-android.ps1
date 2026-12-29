@@ -72,7 +72,7 @@ $arguments = @(
     '-o', $outputPath,
     '-javapkg=one.neron.android.netbird',
     '-ldflags=-linkmode=external -checklinkname=0 -extldflags=-Wl,-z,max-page-size=16384',
-    $moduleRoot
+    '.'
 )
 
 Write-Host "Source: $moduleRoot"
@@ -82,7 +82,11 @@ Write-Host "Output: $outputPath"
 
 Push-Location $moduleRoot
 try {
-    & $GoMobile @arguments
+    if ($env:GOWORK -ne 'off' -and ((Test-Path -LiteralPath 'go.work') -or ($env:GOWORK -and $env:GOWORK -ne 'auto'))) {
+        & $GoMobile @arguments
+    } else {
+        & python -B build.py $GoMobile @arguments
+    }
     if ($LASTEXITCODE -ne 0) {
         Fail "gomobile bind exited with code $LASTEXITCODE"
     }
