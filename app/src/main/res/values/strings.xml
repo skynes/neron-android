@@ -1,0 +1,22 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="app_name">Neron</string>
+    <string name="webview_context_save_image">Save Image</string>
+    <string name="webview_context_copy">Copy</string>
+    <string name="webview_context_share">Share…</string>
+    <string name="webview_context_phone">"Dial "</string>
+    <string name="webview_context_email">"Write "</string>
+    <string name="webview_context_copy_link">Copy link</string>
+    <string name="webview_context_copy_phone">Copy phone</string>
+    <string name="webview_context_copy_email">Copy email</string>
+    <string name="webview_context_reload">Reload</string>
+    <string name="webview_context_sharee">Share</string>
+    <string name="webview_context_globe">Open anywhere</string>
+    <string name="share_intent">Share link</string>
+    <string name="repeat">Repeat</string>
+    <string name="network_error_title">Network unavailable</string>
+    <string name="network_error_message">Check your internet connection and try again.</string>
+    <string name="webview_close">Close</string>
+    <string name="webview_more">More actions</string>
+    <string name="webview_back">Back</string>
+    <string name="power_menu_dare">I Dare You</string>
+</resources>

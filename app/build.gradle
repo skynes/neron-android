@@ -1,0 +1,318 @@
+import java.security.KeyStore
+
+plugins {
+    id 'com.android.application'
+}
+
+// Google services are only part of the Play-distributed portable client.
+// NeronOS AOSP/Local builds must be able to compile without GMS artifacts.
+def distributions = ['community', 'portable', 'neronos']
+def requestedTasks = gradle.startParameter.taskNames.collect { it.tokenize(':').last().toLowerCase(Locale.ROOT) }
+def requestedDistributions = distributions.findAll { flavor -> requestedTasks.any { it.contains(flavor) } }
+def neronDistribution = (project.findProperty('neronDistribution') ?: requestedDistributions.find() ?: 'community')
+        .toString().toLowerCase(Locale.ROOT)
+if (!distributions.contains(neronDistribution) || requestedDistributions.any { it != neronDistribution }) {
+    throw new GradleException("Select one matching neronDistribution per build: ${distributions.join(', ')}.")
+}
+def communityBuild = neronDistribution == 'community'
+def navigationTests = providers.gradleProperty('navigationTests').isPresent()
+androidComponents.beforeVariants(androidComponents.selector().all()) { variant ->
+    variant.enable = variant.productFlavors.any { it.second == neronDistribution }
+}
+if (neronDistribution == 'portable') {
+    apply plugin: 'com.google.gms.google-services'
+    apply plugin: 'com.google.firebase.crashlytics'
+}
+
+// Desktop-compatible userspace NetBird is an explicit build input. The
+// default Play/NeronOS builds keep the runtime absent until enrollment and
+// lifecycle acceptance are complete.
+def netbirdEmbeddedAarValue = project.findProperty('netbirdEmbeddedAar')?.toString()
+File netbirdEmbeddedAarFile = null
+if (netbirdEmbeddedAarValue != null && !netbirdEmbeddedAarValue.trim().isEmpty()) {
+    netbirdEmbeddedAarFile = rootProject.file(netbirdEmbeddedAarValue)
+    if (!netbirdEmbeddedAarFile.isFile()) {
+        throw new GradleException(
+                "netbirdEmbeddedAar does not point to an AAR: ${netbirdEmbeddedAarFile}"
+        )
+    }
+}
+
+// Read local signing values from environment variables first, then from .env.
+// The password is never stored in the Gradle script or in the repository.
+def loadDotEnv = { File file ->
+    def values = [:]
+    if (!file.isFile()) {
+        return values
+    }
+    file.eachLine { String rawLine ->
+        String line = rawLine.trim()
+        if (line.isEmpty() || line.startsWith('#')) {
+            return
+        }
+        int separator = line.indexOf('=')
+        if (separator <= 0) {
+            return
+        }
+        String key = line.substring(0, separator).trim()
+        String value = line.substring(separator + 1).trim()
+        if ((value.startsWith('"') && value.endsWith('"'))
+                || (value.startsWith("'") && value.endsWith("'"))) {
+            value = value.substring(1, value.length() - 1)
+        }
+        values[key] = value
+    }
+    return values
+}
+
+def dotEnv = communityBuild ? [:] : loadDotEnv(rootProject.file('.env'))
+def signingValue = { String key ->
+    if (communityBuild) return ''
+    String fromEnvironment = System.getenv(key)
+    return fromEnvironment != null && !fromEnvironment.isEmpty()
+            ? fromEnvironment
+            : (dotEnv[key] ?: '')
+}
+
+// Resolve the alias and store type without exposing the password in a process argument.
+def resolveSigningMaterial = {
+    String label,
+    File keyStoreFile,
+    String storePassword,
+    String configuredAlias,
+    String keyPassword ->
+    if (!keyStoreFile.isFile() || storePassword.isEmpty()) {
+        return null
+    }
+
+    Exception lastKeyStoreError = null
+    for (String storeType : ['JKS', 'PKCS12']) {
+        try {
+            KeyStore keyStore = KeyStore.getInstance(storeType)
+            keyStoreFile.withInputStream { stream ->
+                keyStore.load(stream, storePassword.toCharArray())
+            }
+
+            String alias = configuredAlias
+            if (alias.isEmpty()) {
+                def privateKeyAliases = []
+                def aliases = keyStore.aliases()
+                while (aliases.hasMoreElements()) {
+                    String candidate = aliases.nextElement()
+                    if (keyStore.isKeyEntry(candidate)) {
+                        privateKeyAliases << candidate
+                    }
+                }
+                if (privateKeyAliases.size() != 1) {
+                    throw new GradleException(
+                            "${label} keystore must contain exactly one private-key entry, "
+                                    + "or set ${label}_KEY_ALIAS in .env"
+                    )
+                }
+                alias = privateKeyAliases[0]
+            }
+
+            if (!keyStore.containsAlias(alias) || !keyStore.isKeyEntry(alias)) {
+                throw new GradleException(
+                        "${label}_KEY_ALIAS does not identify a private-key entry: ${alias}"
+                )
+            }
+            if (keyStore.getKey(alias, keyPassword.toCharArray()) == null) {
+                throw new GradleException(
+                        "${label}_KEY_PASSWORD does not unlock alias: ${alias}"
+                )
+            }
+
+            return [storeType: storeType, alias: alias]
+        } catch (GradleException error) {
+            throw error
+        } catch (Exception error) {
+            lastKeyStoreError = error
+        }
+    }
+
+    throw new GradleException(
+            "Cannot open ${label} keystore. Check ${label}_KEYSTORE_PASSWORD in .env.",
+            lastKeyStoreError
+    )
+}
+
+def f2pKeyStoreFile = rootProject.file(signingValue('F2P_KEYSTORE_FILE') ?: 'F2PKeyStore')
+def f2pStorePassword = signingValue('F2P_KEYSTORE_PASSWORD')
+def f2pConfiguredAlias = signingValue('F2P_KEY_ALIAS')
+def f2pKeyPassword = signingValue('F2P_KEY_PASSWORD') ?: f2pStorePassword
+
+def neronOSKeyStoreFile = rootProject.file(
+        signingValue('NERONOS_KEYSTORE_FILE') ?: 'NeronOSKeyStore'
+)
+def neronOSStorePassword = signingValue('NERONOS_KEYSTORE_PASSWORD')
+def neronOSConfiguredAlias = signingValue('NERONOS_KEY_ALIAS')
+def neronOSKeyPassword = signingValue('NERONOS_KEY_PASSWORD') ?: neronOSStorePassword
+
+// Only resolve the key for the distribution selected by this Gradle invocation.
+// A developer can build portable debug without having the platform key locally.
+def f2pSigningMaterial = neronDistribution == 'portable'
+        ? resolveSigningMaterial(
+                'F2P', f2pKeyStoreFile, f2pStorePassword,
+                f2pConfiguredAlias, f2pKeyPassword
+        )
+        : null
+def neronOSSigningMaterial = neronDistribution == 'neronos'
+        ? resolveSigningMaterial(
+                'NERONOS', neronOSKeyStoreFile, neronOSStorePassword,
+                neronOSConfiguredAlias, neronOSKeyPassword
+        )
+        : null
+
+def f2pSigningConfigured = f2pSigningMaterial != null
+def neronOSSigningConfigured = neronOSSigningMaterial != null
+def selectedSigningConfigured = neronDistribution == 'portable'
+        ? f2pSigningConfigured
+        : neronOSSigningConfigured
+
+// Release automation can override these values without rewriting the build file:
+// ./gradlew -PneronDistribution=portable -PversionName=2.15.3 -PversionCode=13 bundlePortableRelease
+def configuredVersionCode = project.findProperty('versionCode')?.toString()
+def configuredVersionName = project.findProperty('versionName')?.toString()
+def releaseVersionCode = configuredVersionCode == null ? 12 : configuredVersionCode.toInteger()
+def releaseVersionName = configuredVersionName == null ? '2.15.2' : configuredVersionName
+
+android {
+    namespace 'com.f2p.neron'
+    compileSdk 36
+    if (navigationTests) {
+        testOptions.unitTests.includeAndroidResources = true
+        sourceSets.test.java.srcDir 'src/navigationTest/java'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    flavorDimensions 'distribution'
+
+    productFlavors {
+        community {
+            dimension 'distribution'
+            applicationId 'com.f2p.neron.community'
+            buildConfigField 'String', 'NERON_DISTRIBUTION', '"community"'
+            buildConfigField 'boolean', 'NERONOS_VARIANT', 'false'
+        }
+        portable {
+            dimension 'distribution'
+            applicationId 'com.f2p.neron'
+            buildConfigField 'String', 'NERON_DISTRIBUTION', '"portable"'
+            buildConfigField 'boolean', 'NERONOS_VARIANT', 'false'
+        }
+        neronos {
+            dimension 'distribution'
+            applicationId 'net.skynes.neronos'
+            buildConfigField 'String', 'NERON_DISTRIBUTION', '"neronos"'
+            buildConfigField 'boolean', 'NERONOS_VARIANT', 'true'
+        }
+    }
+
+    defaultConfig {
+        def neronHost = project.findProperty('neronRegion') == 'ru' ? 'neron-ai.ru' : 'neron.one'
+        buildConfigField 'boolean', 'NERON_AUTO_REGION', ((project.findProperty('neronRegion') ?: 'auto') == 'auto').toString()
+        buildConfigField 'String', 'NERON_HOST', '"' + neronHost + '"'
+        manifestPlaceholders.neronHost = neronHost
+        applicationId "com.f2p.neron"
+        minSdk 30
+        targetSdk 36
+        versionCode releaseVersionCode
+        versionName releaseVersionName
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        release {
+            if (neronDistribution == 'portable' && f2pSigningConfigured) {
+                storeFile f2pKeyStoreFile
+                storeType f2pSigningMaterial.storeType
+                storePassword f2pStorePassword
+                keyAlias f2pSigningMaterial.alias
+                keyPassword f2pKeyPassword
+            }
+            if (neronDistribution == 'neronos' && neronOSSigningConfigured) {
+                storeFile neronOSKeyStoreFile
+                storeType neronOSSigningMaterial.storeType
+                storePassword neronOSStorePassword
+                keyAlias neronOSSigningMaterial.alias
+                keyPassword neronOSKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (neronDistribution == 'portable') {
+                firebaseCrashlytics {
+                    nativeSymbolUploadEnabled true
+                }
+            }
+            if (selectedSigningConfigured) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    compileOptions {
+        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+// Never allow a release artifact to silently fall back to the debug key.
+if (!communityBuild && !selectedSigningConfigured) {
+    gradle.taskGraph.whenReady { graph ->
+        if (graph.allTasks.any { it.name.toLowerCase().contains('release') }) {
+            String keyName = neronDistribution == 'portable'
+                    ? 'F2P_KEYSTORE_PASSWORD'
+                    : 'NERONOS_KEYSTORE_PASSWORD'
+            throw new GradleException(
+                    "Release signing for ${neronDistribution} is not configured. Fill ${keyName} in .env "
+                            + "and rerun the release build."
+            )
+        }
+    }
+}
+
+if (navigationTests) {
+    tasks.withType(Test).configureEach {
+        systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.lifecycle:lifecycle-process:2.8.7'
+    implementation 'androidx.browser:browser:1.8.0'
+    implementation 'androidx.webkit:webkit:1.14.0'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.lifecycle:lifecycle-common:2.8.7'
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
+    implementation 'com.google.code.gson:gson:2.11.0'
+    if (netbirdEmbeddedAarFile != null) {
+        implementation files(netbirdEmbeddedAarFile)
+    }
+    implementation "com.github.skydoves:powermenu:2.2.2"
+    if (navigationTests) testImplementation 'org.robolectric:robolectric:4.16.1'
+    portableImplementation 'androidx.core:core-google-shortcuts:1.1.0'
+    portableImplementation "com.google.android.play:review:2.0.2"
+    portableImplementation platform('com.google.firebase:firebase-bom:35.0.0')
+    portableImplementation 'com.google.firebase:firebase-analytics'
+    portableImplementation 'com.google.firebase:firebase-crashlytics'
+    portableImplementation 'com.google.firebase:firebase-crashlytics-ndk'
+    portableImplementation 'com.google.firebase:firebase-messaging'
+}

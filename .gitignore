@@ -1,0 +1,69 @@
+# Local Go workspace
+/native/netbird/go.work
+/native/netbird/go.work.sum
+/.publication/
+
+# Gradle files
+.gradle/
+.gradle-user*/
+build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Log/OS Files
+*.log
+*.DS_Store
+__pycache__/
+
+# Android Studio generated files and folders
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.aar
+*.apks
+*.idsig
+output.json
+
+# IntelliJ
+*.iml
+.idea/
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
+
+# Keystore files
+*.jks
+*.keystore
+/F2PKeyStore
+/NeronOSKeyStore
+*.p12
+*.pfx
+*.key
+*.pem
+*.pk8
+*.p8
+*.der
+*.jceks
+key.properties
+keystore.properties
+signing.properties
+
+# Local signing secrets
+.env
+.env.*
+!.env.example
+.secrets/
+*service-account*.json
+*firebase-adminsdk*.json
+client_secret*.json
+credentials.json
+service_account*.json
+
+# Google Services (e.g. APIs or Firebase)
+google-services*.json
+
+# Android Profiling
+*.hprof

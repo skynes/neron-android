@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Neron</string>
+    <string name="webview_context_save_image">Сохранить изображение</string>
+    <string name="webview_context_copy">Скопировать</string>
+    <string name="webview_context_share">Поделиться…</string>
+    <string name="webview_context_phone">Набрать </string>
+    <string name="webview_context_email">Написать </string>
+    <string name="webview_context_copy_link">Скопировать ссылку</string>
+    <string name="webview_context_copy_phone">Скопировать номер телефона</string>
+    <string name="webview_context_copy_email">Скопировать Email</string>
+    <string name="webview_context_reload">Перезагрузить</string>
+    <string name="webview_context_sharee">Поделиться</string>
+    <string name="webview_context_globe">Открыть где-либо</string>
+    <string name="share_intent">Поделиться ссылкой</string>
+    <string name="repeat">Повторить</string>
+    <string name="network_error_title">Сеть недоступна</string>
+    <string name="network_error_message">Возможно, сайт недоступен в вашем регионе. Включите VPN и попробуйте снова.</string>
+    <string name="webview_close">Закрыть</string>
+    <string name="webview_more">Дополнительные действия</string>
+    <string name="webview_back">Назад</string>
+    <string name="power_menu_dare">I Dare You</string>
+</resources>
