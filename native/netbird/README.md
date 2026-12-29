@@ -6,7 +6,7 @@
 `github.com/netbirdio/netbird/client/embed`. Он не использует Android
 `VpnService`, системный TUN или официальный Android VPN UI.
 
-Модуль использует публичный `github.com/netbirdio/netbird` версии `v0.83.1`.
+Модуль использует публичный `github.com/netbirdio/netbird` версии `v0.86.1`.
 Desktop не требуется. В отличие от форка Desktop, стандартный `client/embed`
 отключает серверные маршруты. Не подменяйте таким AAR сборку, которая должна
 работать маршрутизатором. Для проверки форка используйте отдельный локальный

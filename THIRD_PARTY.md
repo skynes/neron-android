@@ -8,7 +8,7 @@ time. It does not grant a license for Neron or certify an APK for distribution.
 | Build | Gradle wrapper scripts and JAR. The source snapshot includes Gradle 8.13's `LICENSE` and `NOTICE` under `gradle/wrapper/`, not a license for the project. Check the [published hashes](https://gradle.org/release-checksums/) before running the wrapper. |
 | Community | [App dependencies](app/build.gradle) include AndroidX, Material, Glide, Gson and PowerMenu. Navigation uses AndroidX FragmentManager. No third-party navigation AAR is bundled. |
 | Portable only | Firebase and Play Review require a separate review of their terms and data flows. Use your own Google project. |
-| Optional network worker | [Go module](native/netbird/go.mod) and [checksums](native/netbird/go.sum). The [NetBird v0.83.1 license](https://github.com/netbirdio/netbird/blob/v0.83.1/LICENSE) identifies exceptions for specific directories. Review the actual linked packages and transitives for each target. No prebuilt AAR is included. |
+| Optional network worker | [Go module](native/netbird/go.mod) and [checksums](native/netbird/go.sum). The [NetBird v0.86.1 license](https://github.com/netbirdio/netbird/blob/v0.86.1/LICENSE) identifies exceptions for specific directories. Review the actual linked packages and transitives for each target. No prebuilt AAR is included. |
 | Artwork | The public source snapshot uses replacement XML vectors for navigation, errors and the launcher. It excludes store graphics and original raster assets. |
 
 Before shipping any APK, record the commit, variant, toolchain, resolved
