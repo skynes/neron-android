@@ -20,7 +20,6 @@ import android.os.Looper;
 import android.os.Message;
 import android.view.ContextMenu;
 import android.view.KeyEvent;
-import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
@@ -71,15 +70,19 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 public class WebViewBottomFragment extends BottomSheetDialogFragment {
-    public static WebViewBottomFragment newInstance() {
-        return new WebViewBottomFragment();
+    public static WebViewBottomFragment newInstance(String url, boolean clean) {
+        Bundle arguments = new Bundle();
+        arguments.putString("url", url);
+        arguments.putBoolean("clean", clean);
+        WebViewBottomFragment fragment = new WebViewBottomFragment();
+        fragment.setArguments(arguments);
+        return fragment;
     }
 
     private View view;
     private BottomSheetBehavior<View> behavior;
     private CircularProgressIndicator progress;
     public CustomWebView webView;
-    Dialog dialog;
 
     RelativeLayout root_view;
     ImageView nav_close;
@@ -95,13 +98,13 @@ public class WebViewBottomFragment extends BottomSheetDialogFragment {
     @SuppressLint({"SetJavaScriptEnabled", "RestrictedApi", "ClickableViewAccessibility"})
     @Override
     public void setupDialog(Dialog dialog, int style) {
-        view = LayoutInflater.from(getActivity()).inflate(R.layout.fragment_webview, null);
-        dialog.setContentView(view);
-        this.dialog = dialog;
+        String url = requireArguments().getString("url");
+        dialog.setContentView(R.layout.fragment_webview);
+        view = dialog.findViewById(R.id.main_view);
         if (dialog.getWindow() != null) {
             WindowCompat.setDecorFitsSystemWindows(dialog.getWindow(), false);
         }
-        View dialogDecorView = getDialog().getWindow().getDecorView();
+        View dialogDecorView = dialog.getWindow().getDecorView();
         dialogDecorView.setOnApplyWindowInsetsListener((v, insets) -> {
             Insets imeInsets = insets.getInsets(WindowInsets.Type.ime());
             v.setPadding(0,0,0,imeInsets.bottom);
@@ -109,7 +112,7 @@ public class WebViewBottomFragment extends BottomSheetDialogFragment {
         });
         ViewCompat.requestApplyInsets(dialogDecorView);
 
-        if (isCleanView) {
+        if (requireArguments().getBoolean("clean")) {
             view.findViewById(R.id.space).setVisibility(View.VISIBLE);
             view.findViewById(R.id.bar).setVisibility(View.GONE);
         }
@@ -224,7 +227,7 @@ public class WebViewBottomFragment extends BottomSheetDialogFragment {
             @Override
             public void webViewOnProgress(Integer newProgress) {
                 if (newProgress > 0) {
-                    nav_more.setVisibility(View.GONE);
+                    nav_more.setVisibility(View.INVISIBLE);
                     progress.setVisibility(View.VISIBLE);
                     progress.setProgress(newProgress, true);
                 }
@@ -416,7 +419,5 @@ public class WebViewBottomFragment extends BottomSheetDialogFragment {
         windowInsetController.setAppearanceLightNavigationBars(!Components.isDark(color));
         getDialog().getWindow().addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
     }
-    public String url = "";
     private Integer color = Color.parseColor("#212121");
-    public Boolean isCleanView = false;
 }

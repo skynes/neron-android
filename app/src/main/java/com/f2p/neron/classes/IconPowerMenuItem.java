@@ -3,12 +3,13 @@ package com.f2p.neron.classes;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Color;
-import android.graphics.PorterDuff;
+import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.appcompat.content.res.AppCompatResources;
 
 import com.f2p.neron.R;
 import com.skydoves.powermenu.MenuBaseAdapter;
@@ -62,30 +63,18 @@ public class IconPowerMenuItem {
             }
 
             IconPowerMenuItem item = (IconPowerMenuItem) getItem(index);
-            final ImageView icon = view.findViewById(R.id.icon);
-            icon.setImageResource(item.getIcon());
             final TextView title = view.findViewById(R.id.title);
             title.setText(item.getTitle());
-
-            int nightModeFlags = context.getResources().getConfiguration().uiMode &
-                    Configuration.UI_MODE_NIGHT_MASK;
-            switch (nightModeFlags) {
-                case Configuration.UI_MODE_NIGHT_YES:
-                    view.findViewById(R.id.root_view).setBackgroundColor(Color.parseColor("#262525"));
-                    icon.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
-                    title.setTextColor(Color.WHITE);
-                    break;
-                case Configuration.UI_MODE_NIGHT_NO, Configuration.UI_MODE_NIGHT_UNDEFINED:
-                    view.findViewById(R.id.root_view).setBackgroundColor(Color.WHITE);
-                    icon.setColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN);
-                    title.setTextColor(Color.BLACK);
-                    break;
-            }
-
-            if (item.isDestructive()) {
-                icon.setColorFilter(Color.parseColor("#ed0505"), PorterDuff.Mode.SRC_IN);
-                title.setTextColor(Color.parseColor("#ed0505"));
-            }
+            boolean dark = (context.getResources().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            int foreground = item.isDestructive() ? 0xffed0505 : (dark ? Color.WHITE : Color.BLACK);
+            title.setBackgroundColor(dark ? 0xff262525 : Color.WHITE);
+            title.setTextColor(foreground);
+            Drawable icon = AppCompatResources.getDrawable(context, item.getIcon()).mutate();
+            int size = Math.round(20 * context.getResources().getDisplayMetrics().density);
+            icon.setBounds(0, 0, size, size);
+            icon.setTint(foreground);
+            title.setCompoundDrawablesRelative(null, null, icon, null);
             return super.getView(index, view, viewGroup);
         }
     }

@@ -3,7 +3,6 @@ package com.f2p.neron.classes.controllers;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.util.Log;
 
 import androidx.core.splashscreen.SplashScreen;
 import androidx.fragment.app.DialogFragment;
@@ -17,7 +16,6 @@ import com.f2p.neron.classes.managers.NotificationsManager;
 
 public class ActivityMainController extends NavigationActivity {
 
-    private static final String TAG = "ActivityMainController";
     private boolean starting = true;
     private boolean ready;
     private boolean attached;
@@ -117,7 +115,6 @@ public class ActivityMainController extends NavigationActivity {
                 {
                     if (bundle.get("action") != null) {
                         String action = (String) bundle.get("action");
-                        Log.d(TAG, "Push click received: action=" + action);
                         WebTransferManager.getInstance().openNotificationRoute(action);
                     }
 

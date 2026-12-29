@@ -61,35 +61,17 @@ public class URLManager {
                 navigation.push(WebViewFragment.create(url, "push".equals(frame), false, false), url);
             }
             break;
-            case "presentBottom": {
-                AppCompatActivity activity = App.getActivity();
-                if (activity == null) {
-                    return;
-                }
-                if (activity.getSupportFragmentManager().findFragmentByTag(url) != null) {
-                    return;
-                }
-                WebViewBottomFragment webViewBottomFragment =
-                        WebViewBottomFragment.newInstance();
-                webViewBottomFragment.isCleanView = true;
-                webViewBottomFragment.url = url;
-                webViewBottomFragment.show(activity.getSupportFragmentManager(),
-                        url);
-            }
-            break;
+            case "presentBottom":
             case "presentBottomWithBar": {
                 AppCompatActivity activity = App.getActivity();
                 if (activity == null) {
                     return;
                 }
-                if (activity.getSupportFragmentManager().findFragmentByTag(url) != null) {
+                var manager = activity.getSupportFragmentManager();
+                if (manager.isStateSaved() || manager.isDestroyed() || manager.findFragmentByTag(url) != null) {
                     return;
                 }
-                WebViewBottomFragment webViewBottomFragment =
-                        WebViewBottomFragment.newInstance();
-                webViewBottomFragment.url = url;
-                webViewBottomFragment.show(activity.getSupportFragmentManager(),
-                        url);
+                WebViewBottomFragment.newInstance(url, "presentBottom".equals(frame)).show(manager, url);
             }
             break;
             case "blank":
@@ -176,7 +158,7 @@ public class URLManager {
                 }
             }
         }
-        else {
+        else if (!open_activities.isEmpty()) {
             if (open_activities.get(0) instanceof NavigationActivity) {
                 navigationActivity = (NavigationActivity) open_activities.get(0);
             }

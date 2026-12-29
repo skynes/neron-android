@@ -2,8 +2,7 @@
     android:layout_height="match_parent"
     android:id="@+id/main_view"
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:background="#18151B">
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <com.f2p.neron.classes.CustomWebView
         android:id="@+id/webView"

@@ -328,8 +328,7 @@ public final class NeronCapabilityBroker {
     private String batteryPlugged(int plugged) {
         if (plugged == BatteryManager.BATTERY_PLUGGED_USB) return "usb";
         if (plugged == BatteryManager.BATTERY_PLUGGED_AC) return "ac";
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1
-                && plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS) return "wireless";
+        if (plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS) return "wireless";
         return plugged == 0 ? "none" : "other";
     }
 

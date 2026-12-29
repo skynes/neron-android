@@ -97,6 +97,30 @@ public class NavigationActivityTest {
         assertEquals(0, host.getSupportFragmentManager().getBackStackEntryCount());
     }
 
+    @Test public void manifestDisablesBackupAndDoesNotOfferUnsupportedTextSharing() {
+        assertEquals(0, host.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_ALLOW_BACKUP);
+        android.content.Intent share = new android.content.Intent(android.content.Intent.ACTION_SEND)
+                .setType("text/plain").setPackage(host.getPackageName());
+        assertTrue(host.getPackageManager().queryIntentActivities(share, 0).isEmpty());
+    }
+
+    @Test @Config(application = com.f2p.neron.App.class)
+    public void bottomSheetRestoresUrlAndToolbarAfterRecreation() {
+        String url = "https://example.test/page";
+        for (boolean clean : new boolean[]{true, false}) {
+            WebViewBottomFragment sheet = WebViewBottomFragment.newInstance(url, clean);
+            sheet.showNow(host.getSupportFragmentManager(), url);
+            controller.recreate();
+            host = controller.get();
+            WebViewBottomFragment restored = (WebViewBottomFragment)
+                    host.getSupportFragmentManager().findFragmentByTag(url);
+            assertNotSame(sheet, restored);
+            assertEquals(url, org.robolectric.Shadows.shadowOf((android.webkit.WebView) restored.webView).getLastLoadedUrl());
+            assertEquals(clean ? View.GONE : View.VISIBLE, restored.requireDialog().findViewById(R.id.bar).getVisibility());
+            restored.dismissNow();
+        }
+    }
+
     @Test public void recreationReattachesExistingStackWithoutDuplicatingRoot() {
         host.push(new Screen(), "nested");
         controller.recreate();

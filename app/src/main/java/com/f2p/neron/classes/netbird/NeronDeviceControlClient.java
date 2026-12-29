@@ -1,5 +1,6 @@
 package com.f2p.neron.classes.netbird;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.Uri;
 import android.provider.Settings;
@@ -141,7 +142,7 @@ public final class NeronDeviceControlClient {
         connection.setRequestProperty("X-Neron-Android-Version", appVersion());
 
         JSONObject body = new JSONObject();
-        body.put("deviceId", "android:" + deviceId());
+        body.put("deviceId", "android:" + deviceId(context, secrets));
         body.put("kind", "android");
         body.put("name", Components.getDeviceName());
         body.put("os", "Android " + android.os.Build.VERSION.RELEASE);
@@ -248,19 +249,21 @@ public final class NeronDeviceControlClient {
         }
     }
 
-    private String deviceId() {
-        String androidId = Settings.Secure.getString(
-                context.getContentResolver(), Settings.Secure.ANDROID_ID);
-        if (androidId != null && !androidId.trim().isEmpty()) {
-            return androidId.trim();
-        }
-        String stored = Config.GetValue(INSTALL_ID_KEY);
-        if (stored != null && !stored.trim().isEmpty()) {
-            return stored.trim();
+    static synchronized String deviceId(Context context, NetBirdWorkerSecrets secrets) {
+        String stored = nonEmpty(Config.GetValue(INSTALL_ID_KEY));
+        if (stored != null) return stored;
+        if (secrets.hasEnrollmentState()) {
+            String legacy = legacyEnrollmentId(context);
+            if (legacy != null) return legacy;
         }
         String generated = UUID.randomUUID().toString().replace("-", "");
         Config.SetValue(generated, INSTALL_ID_KEY);
         return generated;
+    }
+
+    @SuppressLint("HardwareIds")
+    private static String legacyEnrollmentId(Context context) {
+        return nonEmpty(Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID));
     }
 
     private String appVersion() {

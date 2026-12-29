@@ -203,7 +203,7 @@ public final class NetBirdEmbeddedWorkerAdapter implements NetBirdWorkerAdapter 
         if (heartbeatTask != null && !heartbeatTask.isCancelled()) {
             return;
         }
-        heartbeatTask = controlExecutor.scheduleAtFixedRate(() -> {
+        heartbeatTask = controlExecutor.scheduleWithFixedDelay(() -> {
             try {
                 new NeronDeviceControlClient(context, secrets).heartbeat("online");
             } catch (Exception ignored) {

@@ -3,7 +3,6 @@ package com.f2p.neron.classes;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
@@ -37,6 +36,9 @@ public class LoadingGlowView extends View {
     }
 
     private void init() {
+        paint.setShader(new RadialGradient(0, 0, 1f,
+                new int[]{BRAND | 0x99000000, BRAND | 0x40000000, BRAND},
+                new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
         setAlpha(0f);
         setVisibility(GONE);
     }
@@ -91,16 +93,10 @@ public class LoadingGlowView extends View {
         // An ellipse centered on the bottom edge: radius `height` vertically,
         // half the width times `spread` horizontally.
         float radiusX = width * 0.6f * spread;
-        int strong = BRAND | (0x99 << 24);
-        int soft = BRAND | (0x40 << 24);
-        paint.setShader(new RadialGradient(0, 0, height,
-                new int[]{strong, soft, BRAND},
-                new float[]{0f, 0.5f, 1f},
-                Shader.TileMode.CLAMP));
         canvas.save();
         canvas.translate(width / 2f, height);
-        canvas.scale(radiusX / height, 1f);
-        canvas.drawCircle(0, 0, height, paint);
+        canvas.scale(radiusX, height);
+        canvas.drawCircle(0, 0, 1f, paint);
         canvas.restore();
     }
 }

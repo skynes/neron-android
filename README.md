@@ -59,8 +59,11 @@ Build with `-PneronRegion=global` or `-PneronRegion=ru` to skip automatic
 discovery. Only the selected top-level chat origin gets the native bridge.
 Camera and microphone access require Android permissions. This is not an
 offline assistant. The Play variant can send an Android ID and push token
-to the chat. Native device registration is a separate code path that can
-send a device identifier and model to the server. [Live Connect](WEB_API.md#live-connect)
+to the chat. Native NetBird registration sends a random per-install identifier
+and the device model. Existing enrollments without an installation ID retain
+their original Android ID so that re-registration does not create a second
+device. App backups and device-to-device transfer of local app state are
+disabled. Sign in again on a new phone. [Live Connect](WEB_API.md#live-connect)
 is a proposal.
 
 ## Other variants
@@ -79,3 +82,7 @@ to change it. For `portable`, supply your own `app/google-services.json`.
 This is a development checkout, not an official signed release. No project
 license has been selected yet. Third-party notices apply only to their
 respective components. Do not use the official signing identity for a fork.
+
+If your applicable terms call for a notice, use the [License notice form](https://github.com/skynes/neron-android/issues/new?template=license-notice.yml).
+Update the same issue for later changes. The form does not grant rights or impose new terms.
+For vulnerabilities use [private reporting](SECURITY.md), never a public notice.

@@ -91,6 +91,12 @@ public final class ChatChannel<T> {
                 || (ORIGIN + ":443").equalsIgnoreCase(origin) || (ORIGIN + ":443/").equalsIgnoreCase(origin));
     }
 
+    public static String notificationRoute(String action) {
+        if (action == null) return null;
+        String url = action.startsWith("/") && !action.startsWith("//") ? ORIGIN + action : action;
+        return isChatUrl(url) ? url : null;
+    }
+
     public static boolean isChatUrl(String url) {
         URI uri = webUrl(url);
         return uri != null && isChatOrigin(uri.getScheme() + "://" + uri.getRawAuthority());

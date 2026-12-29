@@ -84,10 +84,8 @@ public final class WebTransferManager {
     }
 
     public void openNotificationRoute(String action) {
-        if (action == null) return;
-        String url = action.startsWith("/") && !action.startsWith("//")
-                ? Config.origin() + action : action;
-        if (!ChatChannel.isChatUrl(url)) return;
+        String url = ChatChannel.notificationRoute(action);
+        if (url == null) return;
         pendingNotificationUrl = url;
         checkData();
     }

@@ -226,7 +226,7 @@ public class WebViewFragment extends UniversalFragment {
             @Override
             public void webViewOnProgress(Integer newProgress) {
                 if (newProgress > 0) {
-                    nav_more.setVisibility(View.GONE);
+                    nav_more.setVisibility(View.INVISIBLE);
                     progress.setVisibility(View.VISIBLE);
                     progress.setProgress(newProgress, true);
                 }

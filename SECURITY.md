@@ -1,7 +1,7 @@
 # Reporting security issues
 
-Use **Security → Report a vulnerability** on the project's GitHub page when
-available. If you cannot see it, ask the maintainers for a private contact
+Use [GitHub's private report form](https://github.com/skynes/neron-android/security/advisories/new)
+when available. If you cannot see it, ask the maintainers for a private contact
 without disclosing the issue. Do not submit sensitive details in an issue,
 pull request, public build log or screen recording.
 

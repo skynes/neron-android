@@ -22,6 +22,15 @@ public class ChatChannelTest {
         assertSame(document, chat.receiver(PAGE));
     }
 
+    @Test public void notificationRoutesStayOnTheSelectedChatOrigin() {
+        assertEquals(PAGE, ChatChannel.notificationRoute("/c/42#webview"));
+        assertEquals(PAGE, ChatChannel.notificationRoute(PAGE));
+        for (String action : new String[]{null, "", "//outside.test", "https://outside.test/c/1",
+                ORIGIN + ".outside.test/", ORIGIN + "@outside.test/", "neron://open", "bad url"}) {
+            assertNull(action, ChatChannel.notificationRoute(action));
+        }
+    }
+
     @Test public void mainDocumentCanOnlyPropose() {
         assertEquals(IGNORE, send(PROPOSAL));
         open();
