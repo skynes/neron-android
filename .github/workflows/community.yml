@@ -50,7 +50,11 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
-      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Check Android SDK
+        run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
+          fi
       - run: node --test scripts/test-chat-bridge.mjs
       - run: sh ./gradlew --no-daemon -PneronDistribution=community -PnavigationTests :app:testCommunityDebugUnitTest :app:assembleCommunityDebug :app:assembleCommunityRelease :app:lintCommunityDebug
       - run: python3 scripts/check-community-apk.py
